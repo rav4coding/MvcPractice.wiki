@@ -1,12 +1,17 @@
 
 
-# 1. Solution/projects structure
+# 1. High level diagrams
+
+## 1.1 Solution/projects structure
 
 <img width="767" height="366" alt="image" src="https://github.com/user-attachments/assets/b59cb8c4-2307-4fd4-9519-b50fdf89f10a" />
 
 * UCHealthWebApp is a Web application C# ASP.NET MVC. 
 * UCHealthWebAPI is a Web API application.
 * SQL Server is data storage.
+
+## 1.2 Flows
+
 
 # 2. Object models
 
