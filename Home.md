@@ -110,4 +110,6 @@ public class PatientProfile : Profile
 
 ```
 
+# 3. Smoke tests
+# 4. Deployment notes
 
