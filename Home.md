@@ -23,7 +23,7 @@
 2. Declare in Program.cs for application that uses Dependency Injection
 `builder.Services.AddAutoMapper(typeof(Program).Assembly);`
 
-3. Implement the PateientProfile
+3. Implement the PatientProfile
 
 ```csharp
 
@@ -31,24 +31,76 @@ using AutoMapper;
 
 public class PatientProfile : Profile
 {
-    public PatientProfile ()
-    {
-        // Define the mapping from PatientEntity(Source) to PatientDto(Destination)
-        CreateMap<PatientEntity, PatientDto>()
-            // Custom mapping for 'FullName'
-            .ForMember(dest => dest.FullName, opt => opt.MapFrom(src => src.FirstName + " " + src.LastName))
+        public PatientProfile()
+        {
 
-            // Custom mapping for 'Age' (a calculation)
-            .ForMember(dest => dest.Age, opt => opt.MapFrom(src => DateTime.Today.Year - src.DateOfBirth.Year));
+            CreateMap<PatientDto, PatientListViewModel>()
+                // Custom mapping for Ignore some properties
+                //.ForMember(dest => dest.FootprintInformation, opts => opts.Ignore())
+
+                // Custom mapping for 'FullName'
+                //.ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.FirstName + " " + src.LastName))
+
+                // Custom mapping for 'Age' (a calculation)
+                //.ForMember(dest => dest.Age, opt => opt.MapFrom(src => DateTime.Today.Year - src.DateOfBirth.Year))
+
+                // Custom mapping for complex rules
+                .AfterMap(AfterMapToPatientViewModel);
+
+            CreateMap<PatientDto, PatientDetailsViewModel>();
+            // If the property names are the same or no calculation/logic, it doesn't require any extra config here
+
+        }
+
+        private void AfterMapToPatientViewModel(PatientDto src, PatientListViewModel des)
+        {
+            if (src == null || des == null) throw new ArgumentException();
+            // complex calculation/logic/different property name..
 
 
-        CreateMap<PatientDto, PatientViewModel>();
-        // If the property names are the same or no calculation/logic, it doesn't require any extra config here
-
-
-    }
+        }
 }
 
 ```
  
+4. Do mapping/converting data
+
+```csharp
+
+    public class PatientApiService: IPatientApiService
+    {
+        private readonly HttpClient _httpClient;
+        private readonly IMapper _mapper;
+        public PatientApiService(IMapper mapper, HttpClient httpClient)
+        {
+            _httpClient = httpClient;
+            _mapper = mapper;
+        }
+
+        public async Task<IEnumerable<PatientListViewModel>> GetPatientsAsync()
+        {
+            // 1. Call API and deserialize directly into the shared DTO
+            var dtos = await _httpClient.GetFromJsonAsync<IEnumerable<PatientDto>>("api/Patients");
+
+            // 2. Map DTOs to UI-specific View Models
+            var output = dtos?.Select(d => _mapper.Map<PatientListViewModel>(d));
+
+            return output ?? Enumerable.Empty<PatientListViewModel>();
+        }
+
+        public async Task<PatientDetailsViewModel> GetPatientDetailsAsync(int id)
+        {
+            // 1. Call API and deserialize directly into the shared DTO
+            var dto = await _httpClient.GetFromJsonAsync<PatientDto>($"api/Patients/{id}");
+
+            if (dto == null)
+                throw new Exception($"Patient not found( id = '{id}').");
+
+            // 2. Map DTO to UI-specific View Model
+            return _mapper.Map<PatientDetailsViewModel>(dto);
+        }
+    }
+
+```
+
 
