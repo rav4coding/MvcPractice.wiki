@@ -12,6 +12,8 @@
 
 ## 1.2 Flows
 
+<img width="1476" height="542" alt="image" src="https://github.com/user-attachments/assets/7fa58073-c830-4aea-aeb1-8b3dc8145e30" />
+
 
 # 2. Object models
 
